@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>DomeEDA.Testing</RootNamespace>
+    <AssemblyName>DomeEDA.Testing</AssemblyName>
+    <Description>Given/When/Then harness, fake clock, and captured-message assertions for DomeEDA. No test-framework dependency.</Description>
+    <PackageId>DomeEDA.Testing</PackageId>
+    <PackageTags>domeeda;testing;events;commands</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DomeEDA.Core\DomeEDA.Core.csproj" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

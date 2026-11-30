@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>DomeEDA</RootNamespace>
+    <AssemblyName>DomeEDA.Core</AssemblyName>
+    <Description>Transport-agnostic events, commands, handlers, and an in-memory bus for DomeEDA. No third-party dependencies.</Description>
+    <PackageId>DomeEDA.Core</PackageId>
+    <PackageTags>domeeda;events;commands;handlers;eda</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <InternalsVisibleTo Include="DomeEDA.DomeMQ" />
+    <InternalsVisibleTo Include="DomeEDA.Tests" />
+  </ItemGroup>
+</Project>

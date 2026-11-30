@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>DomeEDA.Samples.OrderFlow</RootNamespace>
+    <AssemblyName>OrderFlow</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <Description>Place an order and let handlers publish the follow-up event and command.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DomeEDA.Core\DomeEDA.Core.csproj" />
+    <ProjectReference Include="..\..\src\DomeEDA.DomeMQ\DomeEDA.DomeMQ.csproj" />
+    <PackageReference Include="DomeMQ.Server" Version="0.1.0" />
+  </ItemGroup>
+</Project>

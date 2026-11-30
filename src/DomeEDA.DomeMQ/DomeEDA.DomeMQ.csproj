@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>DomeEDA.DomeMQ</RootNamespace>
+    <AssemblyName>DomeEDA.DomeMQ</AssemblyName>
+    <Description>DomeMQ transport for DomeEDA. Maps events and commands onto DomeMQ channels.</Description>
+    <PackageId>DomeEDA.DomeMQ</PackageId>
+    <PackageTags>domeeda;domemq;events;commands;ipc</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DomeEDA.Core\DomeEDA.Core.csproj" />
+    <PackageReference Include="DomeMQ.Client" Version="0.1.0" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

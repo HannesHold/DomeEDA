@@ -1,0 +1,80 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Version from the tag
+        id: version
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          echo "version=${ver}" >> "$GITHUB_OUTPUT"
+
+      - name: Test
+        run: dotnet test DomeEDA.sln -c Release --nologo
+        env:
+          DOTNET_CLI_TELEMETRY_OPTOUT: 1
+          DOTNET_NOLOGO: 1
+
+      - name: Pack NuGet packages
+        run: |
+          mkdir -p artifacts
+          for project in src/DomeEDA.Core src/DomeEDA.DomeMQ src/DomeEDA.Testing; do
+            dotnet pack "$project" -c Release -o artifacts -p:Version="${{ steps.version.outputs.version }}" --nologo
+          done
+
+      - name: Decide whether to publish NuGet packages
+        id: nuget
+        env:
+          NUGET_USER: ${{ secrets.NUGET_USER }}
+        run: |
+          if [ -z "$NUGET_USER" ]; then
+            echo "NUGET_USER is not set; skipping NuGet publish."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: NuGet login
+        if: steps.nuget.outputs.publish == 'true'
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Publish NuGet packages
+        if: steps.nuget.outputs.publish == 'true'
+        run: |
+          dotnet nuget push artifacts/*.nupkg \
+            --api-key ${{ steps.login.outputs.NUGET_API_KEY }} \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver="${{ steps.version.outputs.version }}"
+          gh release create "$GITHUB_REF_NAME" \
+            artifacts/DomeEDA.Core.$ver.nupkg \
+            artifacts/DomeEDA.DomeMQ.$ver.nupkg \
+            artifacts/DomeEDA.Testing.$ver.nupkg \
+            --title "DomeEDA $GITHUB_REF_NAME" \
+            --notes "DomeEDA ${ver}. NuGet packages DomeEDA.Core, DomeEDA.DomeMQ, and DomeEDA.Testing use the same version when NUGET_USER is configured."
