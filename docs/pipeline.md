@@ -1,5 +1,7 @@
 # Pipeline
 
+Why these steps exist, and how to add your own, is in [introduction.md](introduction.md). This page is the reference for order and settings.
+
 Each handler invocation runs through a `MessagePipeline`. Middleware is a `IMessageMiddleware`:
 
 ```csharp
@@ -23,13 +25,13 @@ Build a custom pipeline with `new MessagePipeline(middleware)` and pass it by co
 
 ## Logging
 
-`IEdaLogger` is the logging hook. It has a level, a category, a message, and an optional exception. The core does not reference `Microsoft.Extensions.Logging`. `NullEdaLogger` discards every call. `RecordingLogger` in the testing package keeps them.
+A log line per message is how you connect a failure to the correlation id and find the rest of the flow. The core stays free of a logging package, so the hook is small. `IEdaLogger` is that hook. It has a level, a category, a message, and an optional exception. The core does not reference `Microsoft.Extensions.Logging`. `NullEdaLogger` discards every call. `RecordingLogger` in the testing package keeps them.
 
 `LoggingMiddleware` writes an information line before the rest of the pipeline and a debug line on success. A failure is logged at error and rethrown, so the dead-letter middleware outside it still sees the exception.
 
 ## Retry
 
-`RetryPolicy.None` runs the handler once. `RetryPolicy.Fixed(attempts, delay)` retries until `attempts` total runs have been used. `Multiplier` scales the delay after each failure. `MaxDelay` caps it. `ShouldRetry` filters exception types. `OperationCanceledException` is never retried.
+Retry is for a failure that will probably pass on its own, such as a database that refuses connections for a moment. A permanent error should not be attempted forever. `RetryPolicy.None` runs the handler once. `RetryPolicy.Fixed(attempts, delay)` retries until `attempts` total runs have been used. `Multiplier` scales the delay after each failure. `MaxDelay` caps it. `ShouldRetry` filters exception types. `OperationCanceledException` is never retried.
 
 The factory is not called again between attempts. `DispatchContext.Attempt` is 1 on the first run.
 
@@ -37,7 +39,7 @@ A delay of zero is the right setting for tests. The delay uses `Task.Delay` and 
 
 ## Dead letter
 
-When the inner pipeline throws something other than `OperationCanceledException`, `DeadLetterMiddleware` writes a `DeadLetter` to `IDeadLetterSink`: the envelope, the message object, the exception, and the attempt count. Retries sit inside this middleware, so only the final failure is stored.
+After the last attempt, the message and the exception have to be kept somewhere. Otherwise the work is gone and you cannot see why it failed or send it again. When the inner pipeline throws something other than `OperationCanceledException`, `DeadLetterMiddleware` writes a `DeadLetter` to `IDeadLetterSink`: the envelope, the message object, the exception, and the attempt count. Retries sit inside this middleware, so only the final failure is stored.
 
 `SwallowAfterDeadLetter` controls what happens next.
 

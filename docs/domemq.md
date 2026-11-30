@@ -1,5 +1,7 @@
 # DomeMQ mapping
 
+The short version of these trade-offs, including why each subscriber gets its own queue and why delivery is at most once, is in [introduction.md](introduction.md). This page is the mapping reference.
+
 `DomeEDA.DomeMQ` references `DomeMQ.Client`. It does not embed a broker. An application that wants an in-process broker references `DomeMQ.Server` itself, as `samples/OrderFlow` does when run with `--domemq`.
 
 DomeMQ channels are owned by the connection that creates them. Any connection may push. Only the owner may pop. There are no competing consumers on one channel. A `Pop` also occupies that connection until it returns, so a consumer never pushes on the same connection it pops from. Each subscription has its own client. Publishes and sends use a separate publisher client.

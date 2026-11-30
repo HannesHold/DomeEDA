@@ -1,5 +1,7 @@
 # Testing
 
+The in-memory bus, and why the harness is built on it, is explained in [introduction.md](introduction.md). This page is the harness reference.
+
 `DomeEDA.Testing` references `DomeEDA.Core` only. It does not reference xUnit, NUnit, or FluentAssertions. Assertion failures throw `ScenarioAssertionException`, which any test framework can catch.
 
 The repository's own tests in `tests/DomeEDA.Tests` use xUnit. That dependency stays in the test project.

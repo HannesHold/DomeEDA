@@ -8,6 +8,8 @@ DomeEDA is an event-driven application framework for .NET, built on [DomeMQ](htt
 
 DomeMQ carries opaque bytes. DomeEDA owns the envelope: message id, correlation id, causation id, timestamp, type name, headers, and a JSON body.
 
+New to event-driven applications? Start with [docs/introduction.md](docs/introduction.md). It explains why events and commands differ, why the envelope ids exist, what the pipeline is for, and why the in-memory bus and the DomeMQ bus implement the same interfaces.
+
 ## Features
 
 - Marker types for events (many handlers) and commands (exactly one handler).
@@ -43,6 +45,7 @@ src/DomeEDA.DomeMQ     DomeMQ bus
 src/DomeEDA.Testing    Given/When/Then harness
 samples/OrderFlow      runnable sample (not packed)
 tests/DomeEDA.Tests    xUnit
+docs/introduction.md   why the pieces exist, for readers new to the style
 docs/concepts.md       messages, handlers, buses
 docs/pipeline.md       logging, retry, dead-letter, correlation
 docs/domemq.md         channel mapping

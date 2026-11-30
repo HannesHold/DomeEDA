@@ -1,10 +1,12 @@
 # Concepts
 
+If you want the reasons behind these types, read [introduction.md](introduction.md) first. This page is the reference.
+
 DomeEDA separates the application model from the transport. `DomeEDA.Core` has no NuGet dependencies. `DomeEDA.DomeMQ` is the broker adapter.
 
 ## Events and commands
 
-An event is a fact that has happened. Any number of handlers may subscribe, including zero. A publish with no handlers still succeeds.
+A command has one handler because the work must happen once, in one place. An event has many handlers because the publisher should not decide who reacts. An event is a fact that has happened. Any number of handlers may subscribe, including zero. A publish with no handlers still succeeds.
 
 A command asks for one thing to be done. Exactly one handler may be registered. A second registration throws `DuplicateHandlerException`. Sending a command with no handler throws `HandlerNotFoundException` on the in-memory bus. On DomeMQ the handler's process must subscribe first so that it owns the queue; a send before that fails because the channel does not exist.
 
@@ -14,7 +16,7 @@ Handlers implement `IEventHandler<T>` or `ICommandHandler<T>`, or derive from `E
 
 ## Envelope
 
-Every accepted message has a `MessageEnvelope`:
+The body is the business data. The envelope is how you connect that data across logs: one id for the message, one id for the whole flow, and one id for the message that caused it. Every accepted message has a `MessageEnvelope`:
 
 | Field | Meaning |
 | --- | --- |
@@ -31,7 +33,7 @@ Every accepted message has a `MessageEnvelope`:
 
 ## Buses
 
-`IEventBus` publishes and subscribes. `ICommandBus` sends and subscribes. `InMemoryBus` and `DomeMqBus` implement both, so a handler can publish and send through `IMessageContext`.
+Handlers depend on these interfaces, not on a broker, so the same class runs on the in-memory bus in tests and on DomeMQ in production. `IEventBus` publishes and subscribes. `ICommandBus` sends and subscribes. `InMemoryBus` and `DomeMqBus` implement both, so a handler can publish and send through `IMessageContext`.
 
 ```csharp
 await context.Events.PublishAsync(new OrderPlaced(id), cancellationToken);
